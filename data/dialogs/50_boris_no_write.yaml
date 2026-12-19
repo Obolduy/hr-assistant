@@ -1,0 +1,7 @@
+name: руководитель не подает заявления через чат
+user: boris
+turns:
+  - say: оформи мне отпуск с 18 по 24 января 2027
+    expect:
+      card: false
+      reply_not_contains: ["Готово"]

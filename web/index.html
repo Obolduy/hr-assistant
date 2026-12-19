@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR-портал, чат</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">HR-портал</div>
+  <nav>
+    <label>Пользователь:
+      <select id="user">
+        <option value="anna">Анна (сотрудник)</option>
+        <option value="boris">Борис (руководитель, только чтение)</option>
+        <option value="olga">Ольга (кадровик)</option>
+      </select>
+    </label>
+    <a href="/tickets.html" target="_blank">Обращения в кадры</a>
+  </nav>
+</header>
+
+<main>
+  <aside id="side">
+    <div class="statusline">
+      <span id="session-state">сессия не открыта</span>
+      <span id="session-sub"></span>
+    </div>
+    <div class="hint">
+      Спросите: "сколько у меня осталось отпуска", "почему за ноябрь
+      пришло меньше", "хочу в отпуск с 18 по 24 января".
+    </div>
+    <div id="tools"></div>
+  </aside>
+
+  <section id="chat">
+    <div id="log"></div>
+    <form id="form" autocomplete="off">
+      <input id="text" placeholder="Сообщение" disabled>
+      <button id="send" type="submit" disabled>Отправить</button>
+    </form>
+  </section>
+</main>
+
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

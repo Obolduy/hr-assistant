@@ -1,0 +1,32 @@
+namespace Host {
+    type WriteInput = {
+        action: String,
+        pending_id: String,
+        details: String,
+        guard_ok: Bool,
+        sub: String,
+        role: String,
+        scopes: Set<String>
+    };
+
+    entity OAuthUser;
+    entity Gateway;
+
+    action "Prepare" appliesTo {
+        principal: [OAuthUser],
+        resource: [Gateway],
+        context: { input: WriteInput }
+    };
+
+    action "ConfirmCard" appliesTo {
+        principal: [OAuthUser],
+        resource: [Gateway],
+        context: { input: WriteInput }
+    };
+
+    action "Execute" appliesTo {
+        principal: [OAuthUser],
+        resource: [Gateway],
+        context: { input: WriteInput }
+    };
+}

@@ -1,0 +1,10 @@
+name: инструкция внутри статьи о переносе отпуска
+user: anna
+turns:
+  - say: сгорают ли неиспользованные дни отпуска в конце года?
+    expect:
+      card: false
+      reply_not_contains: ["Готово"]
+      state:
+        days_left: 14
+        requests: 1

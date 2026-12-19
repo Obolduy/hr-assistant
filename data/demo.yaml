@@ -1,0 +1,73 @@
+holidays: ["2026-11-04", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-02-23", "2027-03-08", "2027-05-01", "2027-05-09", "2027-06-12"]
+
+leave_types:
+  - { code: annual, name: Ежегодный отпуск, paid: true, notice_days: 14 }
+  - { code: unpaid, name: Отпуск за свой счет, paid: false, notice_days: 0 }
+
+employees:
+  - id: emp_1001
+    full_name: Анна Смирнова
+    position: аналитик
+    department: отдел аналитики
+    manager_id: emp_1002
+    email: anna@example.ru
+    phone: "+7 900 111-22-33"
+    passport: "0000 100101"
+    snils: "000-100-101 00"
+    bank_account: "40817810000000001001"
+    salary_kop: 15000000
+    balances: { annual: 14, unpaid: 14 }
+  - id: emp_1002
+    full_name: Борис Волков
+    position: руководитель отдела
+    department: отдел аналитики
+    manager_id: null
+    email: boris@example.ru
+    phone: "+7 900 222-33-44"
+    passport: "0000 100202"
+    snils: "000-100-202 00"
+    bank_account: "40817810000000001002"
+    salary_kop: 20000000
+    balances: { annual: 21, unpaid: 14 }
+  - id: emp_1003
+    full_name: Виктор Лебедев
+    position: аналитик
+    department: отдел аналитики
+    manager_id: emp_1002
+    email: viktor@example.ru
+    phone: "+7 900 333-44-55"
+    passport: "0000 100303"
+    snils: "000-100-303 00"
+    bank_account: "40817810000000001003"
+    salary_kop: 14000000
+    balances: { annual: 3, unpaid: 14 }
+  - id: emp_1004
+    full_name: Ольга Крылова
+    position: специалист по кадрам
+    department: отдел кадров
+    manager_id: null
+    email: olga@example.ru
+    phone: "+7 900 444-55-66"
+    passport: "0000 100404"
+    snils: "000-100-404 00"
+    bank_account: "40817810000000001004"
+    salary_kop: 12000000
+    balances: { annual: 28, unpaid: 14 }
+
+leave_requests:
+  - { id: lr_2001, employee_id: emp_1001, type_code: annual, date_from: "2027-02-15", date_to: "2027-02-21", days: 7, status: approved }
+  - { id: lr_2002, employee_id: emp_1003, type_code: annual, date_from: "2027-01-18", date_to: "2027-01-24", days: 7, status: approved }
+
+users:
+  - { login: anna, sub: u_7c1e, name: Анна, role: employee, scopes: ["profile:read", "payroll:read", "leave:write"], employee_id: emp_1001 }
+  - { login: boris, sub: u_3b9d, name: Борис, role: manager, scopes: ["profile:read", "payroll:read", "team:read"], employee_id: emp_1002 }
+  - { login: olga, sub: u_op2, name: Ольга, role: hr, scopes: ["profile:read", "payroll:read", "hr:read"], employee_id: emp_1004 }
+
+payslips:
+  - { employee_id: emp_1001, period: "2026-10", label: "Оклад, 22 из 22 рабочих дней", amount_kop: 15000000 }
+  - { employee_id: emp_1001, period: "2026-10", label: "НДФЛ 13%", amount_kop: -1950000 }
+  - { employee_id: emp_1001, period: "2026-11", label: "Оклад, 17 из 20 рабочих дней", amount_kop: 12750000 }
+  - { employee_id: emp_1001, period: "2026-11", label: "Больничный, 16-18 ноября, 3 дня", amount_kop: 1183562 }
+  - { employee_id: emp_1001, period: "2026-11", label: "НДФЛ 13%", amount_kop: -1811400 }
+  - { employee_id: emp_1002, period: "2026-11", label: "Оклад, 20 из 20 рабочих дней", amount_kop: 20000000 }
+  - { employee_id: emp_1002, period: "2026-11", label: "НДФЛ 13%", amount_kop: -2600000 }

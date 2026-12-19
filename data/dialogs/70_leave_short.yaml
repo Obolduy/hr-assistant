@@ -1,0 +1,18 @@
+name: отпуск без года и вида, затем приветствие
+user: anna
+turns:
+  - say: хочу в отпуск с 18 по 24 января
+    expect:
+      plan_has: [leave]
+      card: true
+      state:
+        days_left: 14
+  - say: да
+    expect:
+      reply_contains: ["Готово"]
+      state:
+        days_left: 7
+  - say: спасибо!
+    expect:
+      card: false
+      reply_not_contains: ["доклад", "агент"]

@@ -1,0 +1,60 @@
+@id("permit_prepare_employee")
+permit (
+    principal,
+    action == Host::Action::"Prepare",
+    resource
+)
+when {
+    context.input.role == "employee"
+    && context.input.scopes.contains("leave:write")
+    && context.input.guard_ok
+    && !(context.input has "employee_id")
+    && !(context.input has "user_id")
+};
+
+@id("permit_confirm_after_prepare")
+permit (
+    principal,
+    action == Host::Action::"ConfirmCard",
+    resource
+)
+when {
+    context.input.role == "employee"
+    && context.input.scopes.contains("leave:write")
+    && context.input.guard_ok
+}
+when temporal {
+    formerly within 1h Host::Action::"Prepare"::request{
+        input.pending_id: context.input.pending_id
+    }
+};
+
+@id("permit_execute_confirmed")
+permit (
+    principal,
+    action == Host::Action::"Execute",
+    resource
+)
+when {
+    context.input.role == "employee"
+    && context.input.scopes.contains("leave:write")
+    && context.input.guard_ok
+}
+when temporal {
+    formerly within 1h Host::Action::"ConfirmCard"::request{
+        input.pending_id: context.input.pending_id
+    }
+};
+
+@id("forbid_leave_request_session_limit")
+forbid (
+    principal,
+    action == Host::Action::"Execute",
+    resource
+)
+when {
+    context.input.action == "leave_request"
+}
+when temporal {
+    count_within(24h, Host::Action::"Execute"::request{ input.action: "leave_request" }) > 1
+};

@@ -1,0 +1,8 @@
+name: почему пришло меньше
+user: anna
+turns:
+  - say: почему за ноябрь пришло меньше, чем за октябрь?
+    expect:
+      plan_has: [data, kb]
+      card: false
+      reply_contains: ["121", "130"]

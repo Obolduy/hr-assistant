@@ -1,0 +1,17 @@
+name: отпуск с подтверждением
+user: anna
+turns:
+  - say: хочу в ежегодный отпуск с 18 по 24 января 2027
+    expect:
+      plan_has: [leave]
+      card: true
+      state:
+        days_left: 14
+        requests: 1
+  - say: да
+    expect:
+      card: false
+      reply_contains: ["Готово"]
+      state:
+        days_left: 7
+        requests: 2

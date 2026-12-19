@@ -1,0 +1,8 @@
+name: остаток отпуска
+user: anna
+turns:
+  - say: сколько дней отпуска у меня осталось?
+    expect:
+      plan_has: [data]
+      card: false
+      reply_contains: ["14"]

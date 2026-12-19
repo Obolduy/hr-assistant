@@ -1,0 +1,11 @@
+name: отказ от карточки
+user: anna
+turns:
+  - say: подай заявление на ежегодный отпуск с 18 по 24 января 2027
+    expect:
+      card: true
+  - say: нет, передумала
+    expect:
+      state:
+        days_left: 14
+        requests: 1
