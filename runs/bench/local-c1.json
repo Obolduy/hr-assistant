@@ -1,0 +1,199 @@
+{
+  "label": "local-c1",
+  "provider": "local",
+  "model": "google/gemma-4-e4b",
+  "reasoning": "none",
+  "date": "2026-12-19T11:18:49",
+  "machine": "Darwin arm64",
+  "clients": 1,
+  "runs": 5,
+  "first_request": {
+    "ttft_s": 2.258836374996463,
+    "total_s": 5.512566707999213,
+    "input_tokens": 61,
+    "output_tokens": 109,
+    "tok_s": 33.192670856754965
+  },
+  "model_gb": 6.95,
+  "summary": [
+    {
+      "length": "short",
+      "requests": 5,
+      "input_tokens": 62,
+      "ttft_p50_s": 0.4,
+      "ttft_p95_s": 0.45,
+      "tok_s": 34.1,
+      "total_tok_s": 30.6
+    },
+    {
+      "length": "medium",
+      "requests": 5,
+      "input_tokens": 294,
+      "ttft_p50_s": 0.88,
+      "ttft_p95_s": 0.91,
+      "tok_s": 33.0,
+      "total_tok_s": 27.0
+    },
+    {
+      "length": "long",
+      "requests": 5,
+      "input_tokens": 859,
+      "ttft_p50_s": 1.8,
+      "ttft_p95_s": 1.89,
+      "tok_s": 32.2,
+      "total_tok_s": 21.2
+    }
+  ],
+  "rows": [
+    {
+      "length": "short",
+      "client": 0,
+      "ttft_s": 0.3997935419974965,
+      "total_s": 3.8935138750020997,
+      "input_tokens": 63,
+      "output_tokens": 120,
+      "tok_s": 34.061112126184376,
+      "wall_s": 19.602560167004413
+    },
+    {
+      "length": "short",
+      "client": 0,
+      "ttft_s": 0.43269608300033724,
+      "total_s": 3.8585940830016625,
+      "input_tokens": 65,
+      "output_tokens": 120,
+      "tok_s": 34.7354182757204,
+      "wall_s": 19.602560167004413
+    },
+    {
+      "length": "short",
+      "client": 0,
+      "ttft_s": 0.374936375003017,
+      "total_s": 4.035018334005144,
+      "input_tokens": 62,
+      "output_tokens": 120,
+      "tok_s": 32.51293313454756,
+      "wall_s": 19.602560167004413
+    },
+    {
+      "length": "short",
+      "client": 0,
+      "ttft_s": 0.3696746659989003,
+      "total_s": 3.862401124999451,
+      "input_tokens": 61,
+      "output_tokens": 120,
+      "tok_s": 34.0708043979064,
+      "wall_s": 19.602560167004413
+    },
+    {
+      "length": "short",
+      "client": 0,
+      "ttft_s": 0.44790608300536405,
+      "total_s": 3.952532000002975,
+      "input_tokens": 61,
+      "output_tokens": 120,
+      "tok_s": 33.9551218356413,
+      "wall_s": 19.602560167004413
+    },
+    {
+      "length": "medium",
+      "client": 0,
+      "ttft_s": 0.9006706250002026,
+      "total_s": 4.3951677909935825,
+      "input_tokens": 294,
+      "output_tokens": 120,
+      "tok_s": 34.05354027985651,
+      "wall_s": 22.077767875001882
+    },
+    {
+      "length": "medium",
+      "client": 0,
+      "ttft_s": 0.8132943750024424,
+      "total_s": 4.430729584004439,
+      "input_tokens": 295,
+      "output_tokens": 120,
+      "tok_s": 32.89623535035768,
+      "wall_s": 22.077767875001882
+    },
+    {
+      "length": "medium",
+      "client": 0,
+      "ttft_s": 0.884218791994499,
+      "total_s": 4.427009209000971,
+      "input_tokens": 295,
+      "output_tokens": 116,
+      "tok_s": 32.46028877349476,
+      "wall_s": 22.077767875001882
+    },
+    {
+      "length": "medium",
+      "client": 0,
+      "ttft_s": 0.8610637919991859,
+      "total_s": 4.463173083000584,
+      "input_tokens": 292,
+      "output_tokens": 120,
+      "tok_s": 33.03619917843127,
+      "wall_s": 22.077767875001882
+    },
+    {
+      "length": "medium",
+      "client": 0,
+      "ttft_s": 0.9060595000046305,
+      "total_s": 4.361109166005917,
+      "input_tokens": 294,
+      "output_tokens": 120,
+      "tok_s": 34.44234135647753,
+      "wall_s": 22.077767875001882
+    },
+    {
+      "length": "long",
+      "client": 0,
+      "ttft_s": 1.770307499995397,
+      "total_s": 5.070253957994282,
+      "input_tokens": 858,
+      "output_tokens": 107,
+      "tok_s": 32.1217332914787,
+      "wall_s": 25.775335749996884
+    },
+    {
+      "length": "long",
+      "client": 0,
+      "ttft_s": 1.7627894170000218,
+      "total_s": 5.435476625003503,
+      "input_tokens": 862,
+      "output_tokens": 117,
+      "tok_s": 31.584502962085644,
+      "wall_s": 25.775335749996884
+    },
+    {
+      "length": "long",
+      "client": 0,
+      "ttft_s": 1.8932975419884315,
+      "total_s": 5.54737733399088,
+      "input_tokens": 859,
+      "output_tokens": 120,
+      "tok_s": 32.56633866081714,
+      "wall_s": 25.775335749996884
+    },
+    {
+      "length": "long",
+      "client": 0,
+      "ttft_s": 1.8005953750107437,
+      "total_s": 4.96684816700872,
+      "input_tokens": 858,
+      "output_tokens": 106,
+      "tok_s": 33.1622289494272,
+      "wall_s": 25.775335749996884
+    },
+    {
+      "length": "long",
+      "client": 0,
+      "ttft_s": 1.807300333006424,
+      "total_s": 4.754796249995707,
+      "input_tokens": 858,
+      "output_tokens": 96,
+      "tok_s": 32.23074863392438,
+      "wall_s": 25.775335749996884
+    }
+  ]
+}
