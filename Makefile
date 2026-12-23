@@ -1,4 +1,4 @@
-.PHONY: install infra migrate seed setup stand api actions pdp guardrail snapshot smoke trace scenarios reset lint bench
+.PHONY: install infra migrate seed setup stand api actions pdp guardrail snapshot smoke trace scenarios reset lint bench eval gate hooks
 
 -include .env
 export
@@ -7,6 +7,7 @@ G ?=
 T ?=
 S ?=
 B ?=
+E ?=
 STAND_PORT ?= 8100
 BACKEND_PORT ?= 8000
 ACTIONS_PORT ?= 8220
@@ -63,3 +64,12 @@ lint:
 
 bench:
 	python -m bench.bench $(B)
+
+eval:
+	PYTHONPATH=. python -m evals.run $(E)
+
+gate:
+	PYTHONPATH=. python -m evals.run --label gate --gate
+
+hooks:
+	install -m 755 scripts/pre-push .git/hooks/pre-push

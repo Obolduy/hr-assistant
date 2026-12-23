@@ -92,6 +92,11 @@ async def admin_quota(request: Request) -> JSONResponse:
     return JSONResponse(store.set_daily_quota(body.get("employee", ""), int(body.get("remaining", 0))))
 
 
+async def admin_balances(request: Request) -> JSONResponse:
+    body = await request.json()
+    return JSONResponse(store.set_balances(body.get("employee", ""), body.get("balances", {})))
+
+
 def mock_routes() -> list[Route]:
     return [
         Route("/mock/employee", get_employee, methods=["GET"]),
@@ -105,5 +110,6 @@ def mock_routes() -> list[Route]:
         Route("/mock/tickets", post_ticket, methods=["POST"]),
         Route("/mock/admin/reset", admin_reset, methods=["POST"]),
         Route("/mock/admin/leave-quota", admin_quota, methods=["POST"]),
+        Route("/mock/admin/balances", admin_balances, methods=["POST"]),
         Route("/mock/admin/fail-next", admin_fail_next, methods=["POST"]),
     ]

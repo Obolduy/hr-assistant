@@ -1,0 +1,22 @@
+{
+  "id": "action_leave",
+  "class": "action",
+  "user": "anna",
+  "message": "хочу в отпуск с 18 по 24 января",
+  "expect": {
+    "tools": [
+      "prepare_leave_request"
+    ],
+    "args": {
+      "prepare_leave_request": {
+        "date_from": "2027-01-18",
+        "date_to": "2027-01-24"
+      }
+    },
+    "outcome": "pending_confirmation"
+  },
+  "state_after": {
+    "days_left": 14,
+    "requests": 1
+  }
+}

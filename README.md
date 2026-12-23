@@ -15,8 +15,8 @@
 
 ```sh
 git fetch --tags
-git checkout -b my-work workshop-1-start
-git diff workshop-1 -- inference/
+git checkout -b my-work workshop-2-start
+git diff workshop-1-start workshop-1 -- inference/
 ```
 
 ## Стек
@@ -45,6 +45,22 @@ JWT RS256. Модель любая с OpenAI-совместимым API, на в
   после сбоя провайдера не подаст его второй раз.
 - Журнал `llm_calls` хранит провайдера, который ответил на самом деле.
 - Замеры и расчет памяти: [docs/benchmarks.md](docs/benchmarks.md).
+
+## Старт второй встречи (`workshop-2-start`)
+
+Это решение первой встречи плюс батарея проверок:
+
+- `evals/scenarios/`: четыре сценария для образца, один файл это один ход диалога;
+- `evals/run.py`: прогон, отчет "было и стало", манифест с моделью, температурой, коммитом и версией
+  батареи. Прогоны складываются в `runs/evals/`;
+- `evals/checks.py`: сверка инструментов, аргументов, исхода и состояния кадровой системы;
+- `evals/gate.py` и `scripts/pre-push`: гейт по порогам из `evals/thresholds.json`. Сейчас там
+  заглушка 1.0 по всем метрикам;
+- `LLM_TEMPERATURE` в `.env` и ручка стенда `/mock/admin/balances` для исходного состояния.
+
+`inference/guided.py` это заготовка: ответ по JSON-схеме с повтором после ошибки. Пока ее нет, битый
+план модели заканчивается ошибкой хода, а `make smoke G=8` красный. В `make smoke G=7` красные три
+проверки: в батарее мало сценариев, нет двух классов и не записан baseline.
 
 ## Запуск
 
@@ -80,7 +96,12 @@ make api
 make smoke G="0 2 3 4 5"
 make smoke G=6
 make smoke G=1
+make smoke G="7 8"
 make scenarios
+make eval E="--label baseline"
+make eval E="--only read_balance refuse"
+make gate
+make hooks
 make bench B="--label local"
 make trace T=<trace_id>
 make lint
@@ -95,6 +116,12 @@ make lint
 | 4 | барьеры и политики | stand, pdp |
 | 5 | guardrail | stand, guardrail |
 | 6 | пул провайдеров на фальшивых серверах | stand |
+| 7 | правила батареи, гейт и полнота сценариев | stand |
+| 8 | ответ по схеме и повтор после ошибки, на фальшивом сервере | stand |
+
+`make eval` прогоняет батарею на живой модели, `make gate` делает то же и сверяет метрики с порогами.
+`make hooks` ставит гейт перед `git push`, разовый обход: `SKIP_GATE=1 git push`. Для батареи нужны все
+процессы. Она сбрасывает демо-данные перед каждым сценарием.
 
 `make scenarios` гоняет диалоги из `data/dialogs/` через живую модель, `make reset` возвращает
 демо-данные, `make snapshot` пересчитывает векторы после правки `data/kb/`.

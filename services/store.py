@@ -231,6 +231,16 @@ def set_daily_quota(employee_id: str, remaining: int) -> dict:
     return {"employee_id": employee_id, "remaining": config.DAILY_LEAVE_LIMIT - used}
 
 
+def set_balances(employee_id: str, balances: dict[str, int]) -> dict:
+    with db.connect() as conn:
+        for code, days in balances.items():
+            conn.execute(
+                "update leave_balances set days = %s where employee_id = %s and type_code = %s",
+                (days, employee_id, code),
+            )
+    return {"employee_id": employee_id, "balances": balances}
+
+
 def user(login: str) -> dict | None:
     return db.fetchone("select login, sub, name, role, scopes, employee_id from users where login = %s", (login,))
 

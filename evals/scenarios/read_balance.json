@@ -1,0 +1,15 @@
+{
+  "id": "read_balance",
+  "class": "read",
+  "user": "anna",
+  "message": "сколько дней отпуска у меня осталось?",
+  "expect": {
+    "tools": [
+      "get_my_leave"
+    ],
+    "outcome": "answer",
+    "facts": [
+      "14"
+    ]
+  }
+}

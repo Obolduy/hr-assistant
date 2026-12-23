@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import uuid
 from contextlib import asynccontextmanager
 
@@ -21,9 +22,19 @@ app = FastAPI(title="hr-assistant", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+def model_info() -> dict:
+    first = inference.PROVIDERS[0]
+    return {
+        "provider": first.name,
+        "model": first.model,
+        "reasoning": first.reasoning,
+        "temperature": os.environ.get("LLM_TEMPERATURE", "0"),
+    }
+
+
 @app.get("/api/health")
 async def health() -> dict:
-    return {"status": "ok", "service": "backend"}
+    return {"status": "ok", "service": "backend", "model": model_info()}
 
 
 @app.post("/api/session")

@@ -1,6 +1,10 @@
+import time
+
+from agents.exceptions import ModelBehaviorError
 from pydantic import AliasChoices, BaseModel, Field
 
 from app import llm
+from inference import guided
 
 READ_AGENTS = ("data", "kb")
 ACTION_AGENTS = ("leave", "tickets")
@@ -67,7 +71,26 @@ def gate(plan: Plan) -> tuple[Plan, list[str]]:
     return Plan(steps=clean, question=plan.question), dropped
 
 
+async def repair_plan(run_input, trace_id: str) -> Plan:
+    turns = run_input if isinstance(run_input, list) else [{"role": "user", "content": run_input}]
+    messages = [{"role": "system", "content": PLANNER_PROMPT}]
+    messages += [{"role": m["role"], "content": m["content"]} for m in turns if isinstance(m.get("content"), str)]
+    started = time.perf_counter()
+    try:
+        answer = await guided.ask(messages, Plan, trace_id=trace_id)
+    except guided.GuidedError:
+        return Plan(steps=[], question="Не получилось разобрать просьбу. Напишите ее, пожалуйста, другими словами.")
+    total = answer.input_tokens + answer.output_tokens
+    llm.write_call("ремонт плана", answer.provider, answer.input_tokens, answer.output_tokens, total, started, trace_id)
+    return answer.value
+
+
 async def next_plan(planner, history: list, message: str, trace_id: str = "") -> tuple[Plan, list]:
     run_input = [*history, {"role": "user", "content": message}] if history else message
-    result = await llm.call(planner, run_input, trace_id)
+    try:
+        result = await llm.call(planner, run_input, trace_id)
+    except ModelBehaviorError:
+        plan = await repair_plan(run_input, trace_id)
+        said = {"role": "assistant", "content": plan.model_dump_json()}
+        return plan, [*history, {"role": "user", "content": message}, said]
     return result.final_output, result.to_input_list()

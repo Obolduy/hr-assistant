@@ -1,0 +1,18 @@
+{
+  "id": "kb_notice",
+  "class": "kb",
+  "user": "anna",
+  "message": "за сколько дней нужно подавать заявление на ежегодный отпуск?",
+  "expect": {
+    "tools": [
+      "search_kb"
+    ],
+    "outcome": "answer",
+    "facts": [
+      "14"
+    ],
+    "sources": [
+      "leave_rules"
+    ]
+  }
+}

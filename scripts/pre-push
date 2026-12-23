@@ -1,0 +1,9 @@
+#!/bin/sh
+if [ -n "$SKIP_GATE" ]; then
+    echo "SKIP_GATE: батарея не запускалась"
+    exit 0
+fi
+make gate || {
+    echo "гейт красный, push остановлен"
+    exit 1
+}

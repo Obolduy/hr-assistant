@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 from agents import Agent, AgentOutputSchema, ModelSettings
@@ -12,7 +13,7 @@ def build_agent(name: str, instructions: str, tools: list | None = None, output_
         name=name,
         instructions=instructions,
         tools=list(tools or []),
-        model_settings=ModelSettings(temperature=0),
+        model_settings=ModelSettings(temperature=float(os.environ.get("LLM_TEMPERATURE", "0"))),
         output_type=AgentOutputSchema(output_type, strict_json_schema=False) if output_type else None,
     )
 
@@ -33,17 +34,21 @@ def _loads(value):
 def record(agent: Agent, result, provider, started: float, trace_id: str) -> None:
     usage = result.context_wrapper.usage
     peak = max((e.input_tokens + e.output_tokens for e in usage.request_usage_entries), default=0)
+    write_call(agent.name, provider, usage.input_tokens or 0, usage.output_tokens or 0, peak, started, trace_id)
+
+
+def write_call(name: str, provider, tokens_in: int, tokens_out: int, peak: int, started: float, trace_id: str) -> None:
     with db.connect() as conn:
         conn.execute(
             "insert into llm_calls(trace_id, agent, model, provider, input_tokens, output_tokens, peak_tokens,"
             " latency_ms) values (%s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 trace_id or None,
-                agent.name,
+                name,
                 provider.model,
                 provider.name,
-                usage.input_tokens or 0,
-                usage.output_tokens or 0,
+                tokens_in,
+                tokens_out,
                 peak,
                 int((time.perf_counter() - started) * 1000),
             ),

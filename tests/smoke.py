@@ -444,6 +444,88 @@ def group_6(c: httpx.Client) -> None:
     asyncio.run(pool_checks())
 
 
+def battery_checks() -> None:
+    from evals import checks, gate
+
+    check("7", "normalize", checks.args_match({"email": "a@b.ru", "n": 7}, {"email": " A@b.ru", "n": "7", "x": 1}))
+    check("7", "wrong_args", not checks.args_match({"date_from": "2027-01-18"}, {"date_from": "2027-01-19"}))
+    check("7", "fact_with_spaces", checks.has_fact("130 500", "на руки 130\u00a0500 ₽"))
+    check("7", "fact_is_whole_number", not checks.has_fact("14", "в 2014 году осталось 140"))
+    events = [{"type": "plan", "agents": ["leave: x"]}, {"type": "reply", "text": "Дней не хватает."}]
+    check("7", "refusal_by_text", checks.outcome_of(events, False) == "refusal")
+    check("7", "card_wins", checks.outcome_of([*events, {"type": "card"}], False) == "pending_confirmation")
+    got = {"outcome": "answer", "llm_calls": 0, "tools": [], "reply": "14", "sources": [], "state": {}}
+    check(
+        "7", "no_model_no_answer", checks.judge({"expect": {"outcome": "answer"}}, got) == ["ответ без вызова модели"]
+    )
+    limits = dict.fromkeys(gate.METRICS, 0.9)
+    check("7", "gate_green", gate.verdict(dict.fromkeys(gate.METRICS, 0.9), limits)[0])
+    check("7", "gate_red_on_one", not gate.verdict({**limits, "refusal_accuracy": 0.8}, limits)[0])
+    check("7", "gate_red_without_metric", not gate.verdict({"outcome_pass": 1.0}, limits)[0])
+    battery = checks.load()
+    missing = sorted(set(checks.CLASSES) - {s["class"] for s in battery})
+    check("7", "all_classes", not missing, f"нет классов: {missing}" if missing else "")
+    check("7", "twelve_scenarios", len(battery) >= 12, len(battery))
+    thresholds = json.loads(gate.THRESHOLDS.read_text(encoding="utf-8"))
+    check("7", "baseline_recorded", bool(thresholds.get("baseline_run")))
+
+
+async def guided_checks() -> None:
+    from openai import AsyncOpenAI
+    from pydantic import BaseModel
+
+    import inference
+    from inference import guided
+
+    class Trip(BaseModel):
+        days: int
+
+    script: list = []
+    bodies: list[dict] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        step = script.pop(0)
+        return step if isinstance(step, httpx.Response) else httpx.Response(step, json={"error": {"message": "x"}})
+
+    def reset(*steps) -> None:
+        bodies.clear()
+        script[:] = steps
+
+    inference.setup_pool()
+    http = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    for provider in inference.PROVIDERS:
+        provider.client = AsyncOpenAI(base_url="http://x.test/v1", api_key="t", max_retries=0, http_client=http)
+    question = [{"role": "user", "content": "сколько дней?"}]
+
+    reset(completion('{"days": 7}'))
+    result = await guided.ask(question, Trip, trace_id="g1")
+    kind = bodies[0].get("response_format", {}).get("type")
+    check("8", "schema_sent", result.value.days == 7 and kind == "json_schema", kind)
+    check("8", "tokens_counted", (result.input_tokens, result.output_tokens) == (1, 1))
+
+    reset(completion('{"days": "неделя"}'), completion('{"days": 7}'))
+    result = await guided.ask(question, Trip, trace_id="g2")
+    check("8", "repair_with_error_text", result.value.days == 7 and "days" in bodies[1]["messages"][-1]["content"])
+    check("8", "tokens_of_both_tries", (result.input_tokens, result.output_tokens) == (2, 2))
+
+    reset(400, completion('Вот ответ: {"days": 7}'))
+    result = await guided.ask(question, Trip, trace_id="g3")
+    check("8", "fallback_without_format", result.value.days == 7 and "response_format" not in bodies[1])
+
+    reset(completion("не знаю"), completion("не знаю"))
+    try:
+        await guided.ask(question, Trip, trace_id="g4")
+        check("8", "gives_up", False)
+    except guided.GuidedError:
+        check("8", "gives_up", len(bodies) == 2, f"попыток: {len(bodies)}")
+
+
+def group_8(c: httpx.Client) -> None:
+    os.environ.update(ENV)
+    asyncio.run(guided_checks())
+
+
 GROUPS = {
     "0": lambda c: (group_0(c), group_0_stand(c)),
     "1": group_1,
@@ -452,6 +534,8 @@ GROUPS = {
     "4": group_4,
     "5": group_5,
     "6": group_6,
+    "7": lambda c: battery_checks(),
+    "8": group_8,
 }
 
 if __name__ == "__main__":
